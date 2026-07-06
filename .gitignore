@@ -1,0 +1,5 @@
+[Bb]in/
+[Oo]bj/
+*.user
+appsetting.Development.json
+.DS_Store
