@@ -1,27 +1,33 @@
-CREATE DATABASE TrakindoDB;
-USE TrakindoDB;
-
-CREATE Table Karyawan (
-    NIK VARCHAR(20) PRIMARY KEY,
-    Nama VARCHAR(100) NOT NULL,
-    Posisi VARCHAR(100) NOT NULL, 
-    GolonganDarah VARCHAR(5),
-    KontakDarurat VARCHAR(20),
-    StatusSIO VARCHAR (50)
+-- 1. Buat Tabel Baru Sesuai File Excel
+CREATE TABLE EmployeeLicenses (
+    IdNo VARCHAR(50),
+    FullName VARCHAR(150),
+    Department VARCHAR(100),
+    Section VARCHAR(100),
+    LicenseCode VARCHAR(50),
+    LicenseDescription VARCHAR(255),
+    AreaDescription VARCHAR(255),
+    IssueDate DATE,
+    ExpiryDate DATE,
+    Status VARCHAR(50),
+    Authority VARCHAR(50),
+    KimperNo VARCHAR(100),
+    Jabatan VARCHAR(100)
 );
-
--- Insert Dummy Data
-INSERT INTO Karyawan (NIK, Nama, Posisi, GolonganDarah, KontakDarurat, StatusSIO) 
-VALUES
-('TRK-1001', 'Budi Santoso', 'Heavy Equipment Operator', 'O', '08123456789', 'Aktif - Excavator'),
-('TRK-1002', 'Agus Prayitno', 'HSE Officer', 'AB', '0987654321', 'N/A');
-
--- Buat Stored Procedure
-DELIMITER //
-CREATE PROCEDURE sp_GetKaryawanByNIK (IN p_NIK VARCHAR(20))
+ 
+GO
+ 
+-- 2. Buat Stored Procedure (Tanpa menggunakan DELIMITER yang bikin error)
+CREATE PROCEDURE sp_GetLicensesByScan
+    @SearchTerm VARCHAR(100)
+AS
 BEGIN
-    SELECT NIK, Nama, Posisi, GolonganDarah, KontakDarurat, StatusSIO
-    FROM Karyawan 
-    WHERE NIK = p_NIK;
-END //
-DELIMITER ;
+    SELECT
+        IdNo, FullName, Department, Section, LicenseCode,
+        LicenseDescription, AreaDescription, IssueDate,
+        ExpiryDate, Status, Authority, KimperNo, Jabatan
+    FROM
+        EmployeeLicenses
+    WHERE
+        IdNo = @SearchTerm OR KimperNo = @SearchTerm;
+END;

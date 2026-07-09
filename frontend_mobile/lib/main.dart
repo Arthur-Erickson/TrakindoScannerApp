@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
-import 'scanner_screen.dart';
+import 'screens/scanner_screen.dart';
 
 void main() {
-  runApp(const TrakindoApp());
+  runApp(const MainApp());
 }
 
-class TrakindoApp extends StatelessWidget {
-  const TrakindoApp({super.key});
+class MainApp extends StatelessWidget {
+  const MainApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Trakindo Scanner',
       debugShowCheckedModeBanner: false,
-      title: 'Trakindo HSE Scanner',
       theme: ThemeData(
-        primarySwatch: Colors.amber,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.amber),
+        useMaterial3: true,
       ),
+      // Jadikan layar Scanner sebagai halaman pertama
       home: const ScannerScreen(),
     );
   }

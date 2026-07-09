@@ -1,49 +1,43 @@
 using Microsoft.AspNetCore.Mvc;
 using MySqlConnector;
 using Dapper;
-using System.Data;
 using BackendAPI.Models;
-using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Connections;
+using Microsoft.Extensions.Configuration;
 
 namespace BackendAPI.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     public class ScannerController : ControllerBase
     {
         private readonly string _connectionString;
 
-        // Ambil connection string dari appsettings.json
         public ScannerController(IConfiguration configuration)
         {
-            _connectionString = "Server=localhost;Database=TrakindoDB;Uid=root;Pwd=;";
+            _connectionString = configuration.GetConnectionString("DefaultConnection");
         }
-        // endpoint yg dipanggil Flutter
-        [HttpGet("{nik}")]
-        public async Task<IActionResult> GetKaryawan(string nik)
+
+        [HttpGet("{barcode}")]
+        public async Task<IActionResult> GetLicense(string barcode)
         {
             using (var connection = new MySqlConnection(_connectionString))
             {
+                var parameters = new { SearchTerm = barcode };
 
-                // p_NIK sama dengan nama parameter yg di store di procedurenya sql=
-                var parameters = new { p_NIK = nik };
+                // Query langsung menembak ke tabel yang sudah ada datanya
+                string sqlQuery = "SELECT * FROM EmployeeLicenses WHERE IdNo = @SearchTerm OR KimperNo = @SearchTerm";
 
-                // jalankan stored procedure pake dapper
-                var karyawan = await connection.QueryFirstOrDefaultAsync<Karyawan>(
-                    "sp_getKaryawanByNIK",
-                    parameters,
-                    commandType: CommandType.StoredProcedure
+                var licenses = await connection.QueryAsync<EmployeeLicense>(
+                    sqlQuery,
+                    parameters
                 );
 
-                // jika nik tidak ditemukan di DB
-                if (karyawan == null)
+                if (!licenses.Any())
                 {
-                    return NotFound(new { message = $"Data Karyawan dengan NIK {nik} tidak ditemukan." });
+                    return NotFound(new { message = "Data lisensi tidak ditemukan untuk barcode ini." });
                 }
 
-                // Jika sukses balikin data ke bentuk json
-                return Ok(karyawan);
+                return Ok(licenses);
             }
         }
     }
